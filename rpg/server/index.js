@@ -4,7 +4,8 @@ import cookieParser from 'cookie-parser';import {parse} from 'cookie';
 import {randomInt} from 'crypto';import {readFile,readdir} from 'fs/promises';
 
 const {DATABASE_URL,SEGREDO,PORT=3000,NODE_ENV}=process.env;
-if(!DATABASE_URL||!SEGREDO) throw new Error('Defina DATABASE_URL e SEGREDO');
+const falta=['DATABASE_URL','SEGREDO'].filter(n=>!process.env[n]);
+if(falta.length) throw new Error('Falta: '+falta.join(', '));
 const db=new pg.Pool({connectionString:DATABASE_URL});
 const q=async(s,p)=>(await db.query(s,p)).rows;
 for(const f of (await readdir('migrations')).sort()) await q(await readFile('migrations/'+f,'utf8'));
