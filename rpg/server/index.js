@@ -1,0 +1,82 @@
+import express from 'express';import {createServer} from 'http';import {Server} from 'socket.io';
+import pg from 'pg';import bcrypt from 'bcryptjs';import jwt from 'jsonwebtoken';
+import cookieParser from 'cookie-parser';import {parse} from 'cookie';
+import {randomInt} from 'crypto';import {readFile,readdir} from 'fs/promises';
+
+const {DATABASE_URL,SEGREDO,PORT=3000,NODE_ENV}=process.env;
+if(!DATABASE_URL||!SEGREDO) throw new Error('Defina DATABASE_URL e SEGREDO');
+const db=new pg.Pool({connectionString:DATABASE_URL});
+const q=async(s,p)=>(await db.query(s,p)).rows;
+for(const f of (await readdir('migrations')).sort()) await q(await readFile('migrations/'+f,'utf8'));
+
+const app=express();app.set('trust proxy',1);
+app.use(express.json({limit:'50kb'}),cookieParser());
+const http=createServer(app),io=new Server(http);
+const falha=(res,status,erro)=>res.status(status).json({erro});
+const texto=(v,max=60)=>typeof v==='string'?v.trim().slice(0,max):'';
+const ler=t=>{try{return jwt.verify(t,SEGREDO)}catch{return null}};
+const logar=(res,u)=>{res.cookie('sessao',jwt.sign({id:u.id,nome:u.nome},SEGREDO,{expiresIn:'30d'}),{httpOnly:true,sameSite:'lax',secure:NODE_ENV==='production',maxAge:2592e6});res.json({id:u.id,nome:u.nome})};
+
+const tentativas=new Map();setInterval(()=>tentativas.clear(),6e5).unref();
+const limite=(req,res,next)=>{const n=(tentativas.get(req.ip)||0)+1;tentativas.set(req.ip,n);n>30?falha(res,429,'Muitas tentativas. Aguarde 10 minutos.'):next()};
+
+app.post('/api/cadastro',limite,async(req,res)=>{
+ const nome=texto(req.body.nome),email=texto(req.body.email,120).toLowerCase(),senha=String(req.body.senha||'');
+ if(!nome||!email.includes('@')||senha.length<8) return falha(res,400,'Informe nome, e-mail e senha com 8 ou mais caracteres.');
+ const [u]=await q('INSERT INTO usuarios(nome,email,senha) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING id,nome',[nome,email,await bcrypt.hash(senha,12)]);
+ u?logar(res,u):falha(res,409,'Esse e-mail já tem conta.');
+});
+app.post('/api/login',limite,async(req,res)=>{
+ const [u]=await q('SELECT * FROM usuarios WHERE email=$1',[texto(req.body.email,120).toLowerCase()]);
+ u&&await bcrypt.compare(String(req.body.senha||''),u.senha)?logar(res,u):falha(res,401,'E-mail ou senha incorretos.');
+});
+app.post('/api/sair',(req,res)=>res.clearCookie('sessao').json({}));
+app.use('/api',(req,res,next)=>{req.u=ler(req.cookies.sessao);req.u?next():falha(res,401,'Entre na sua conta.')});
+app.get('/api/eu',(req,res)=>res.json({id:req.u.id,nome:req.u.nome}));
+
+app.get('/api/sistemas',async(req,res)=>res.json(await q('SELECT id,nome FROM sistemas WHERE dono=$1 ORDER BY nome',[req.u.id])));
+app.post('/api/sistemas',async(req,res)=>{
+ const nome=texto(req.body.nome);if(!nome) return falha(res,400,'Dê um nome ao sistema.');
+ res.json((await q('INSERT INTO sistemas(dono,nome) VALUES($1,$2) RETURNING id,nome',[req.u.id,nome]))[0]);
+});
+app.get('/api/salas',async(req,res)=>res.json(await q('SELECT s.id,s.nome,s.mestre,t.nome sistema FROM salas s JOIN membros m ON m.sala=s.id JOIN sistemas t ON t.id=s.sistema WHERE m.usuario=$1 ORDER BY s.id DESC',[req.u.id])));
+app.post('/api/salas',async(req,res)=>{
+ const nome=texto(req.body.nome);
+ const [t]=await q('SELECT id FROM sistemas WHERE id=$1 AND dono=$2',[Number(req.body.sistema)||0,req.u.id]);
+ if(!nome||!t) return falha(res,400,'Informe o nome e escolha um sistema.');
+ const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+ const codigo=Array.from({length:8},()=>abc[randomInt(abc.length)]).join('');
+ const [s]=await q('WITH s AS (INSERT INTO salas(nome,codigo,mestre,sistema) VALUES($1,$2,$3,$4) RETURNING id), m AS (INSERT INTO membros SELECT id,$3 FROM s) SELECT id FROM s',[nome,codigo,req.u.id,t.id]);
+ res.json(s);
+});
+app.post('/api/salas/entrar',limite,async(req,res)=>{
+ const [s]=await q('SELECT id FROM salas WHERE codigo=$1',[texto(req.body.codigo,8).toUpperCase()]);
+ if(!s) return falha(res,404,'Código de convite não encontrado.');
+ await q('INSERT INTO membros VALUES($1,$2) ON CONFLICT DO NOTHING',[s.id,req.u.id]);
+ await avisar(s.id);res.json(s);
+});
+const sala=async(id,uid)=>(await q('SELECT s.id,s.nome,s.codigo,s.mestre,t.nome sistema FROM salas s JOIN sistemas t ON t.id=s.sistema JOIN membros m ON m.sala=s.id WHERE s.id=$1 AND m.usuario=$2',[Number(id)||0,uid]))[0];
+app.get('/api/salas/:id',async(req,res)=>{const s=await sala(req.params.id,req.u.id);s?res.json(s):falha(res,403,'Você não participa desta sala.')});
+app.delete('/api/salas/:id/membros/:uid',async(req,res)=>{
+ const s=await sala(req.params.id,req.u.id),alvo=Number(req.params.uid)||0;
+ if(!s||s.mestre!==req.u.id||alvo===s.mestre) return falha(res,403,'Só o Mestre remove jogadores.');
+ await q('DELETE FROM membros WHERE sala=$1 AND usuario=$2',[s.id,alvo]);
+ for(const c of await io.in('sala:'+s.id).fetchSockets()) if(c.data.u.id===alvo){c.emit('removido');c.leave('sala:'+s.id)}
+ await avisar(s.id);res.json({});
+});
+async function avisar(id){
+ const on=new Set((await io.in('sala:'+id).fetchSockets()).map(c=>c.data.u.id));
+ const lista=await q('SELECT u.id,u.nome FROM membros m JOIN usuarios u ON u.id=m.usuario WHERE m.sala=$1 ORDER BY u.nome',[id]);
+ io.to('sala:'+id).emit('participantes',lista.map(p=>({...p,online:on.has(p.id)})));
+}
+io.use((c,next)=>{const u=ler(parse(c.handshake.headers.cookie||'').sessao);if(!u)return next(new Error('sem sessão'));c.data.u=u;next()});
+io.on('connection',c=>{
+ c.on('sala:entrar',async(id,ok)=>{try{
+  const s=await sala(id,c.data.u.id);if(!s)return ok?.(false);
+  await c.join('sala:'+s.id);c.data.sala=s.id;await avisar(s.id);ok?.(true);
+ }catch(e){console.error(e);ok?.(false)}});
+ c.on('disconnect',()=>c.data.sala&&avisar(c.data.sala).catch(console.error));
+});
+app.use(express.static('dist'));
+app.use((e,req,res,next)=>{console.error(e);falha(res,500,'Erro no servidor. Tente de novo.')});
+http.listen(PORT,()=>console.log('No ar na porta '+PORT));
