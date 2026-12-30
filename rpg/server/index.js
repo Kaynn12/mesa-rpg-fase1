@@ -50,7 +50,9 @@ app.post('/api/personagens',async(req,res)=>{
  if(!nome) return falha(res,400,'Dê um nome ao personagem.');
  if(foto&&(foto.length>2.8e6||!/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(foto))) return falha(res,400,'Envie uma imagem PNG menor.');
  const atributos=lista.map(a=>({nome:texto(a?.nome,30),valor:a?.valor===''||!Number.isFinite(Number(a?.valor))?'':Math.max(-999,Math.min(999,Math.trunc(Number(a.valor))))})).filter(a=>a.nome);
- res.json((await q('INSERT INTO personagens(dono,nome,dados) VALUES($1,$2,$3) RETURNING id,nome,dados',[req.u.id,nome,JSON.stringify({foto,atributos})]))[0]);
+ const num=v=>v===''||!Number.isFinite(Number(v))?'':Math.max(0,Math.min(999,Math.trunc(Number(v))));
+ const inventario=(Array.isArray(req.body.inventario)?req.body.inventario.slice(0,50):[]).map(i=>({nome:texto(i?.nome,40),qtd:num(i?.qtd),durabilidade:num(i?.durabilidade),dano:num(i?.dano),dado:['d4','d6','d8','d10','d12','d20'].includes(i?.dado)?i.dado:'d20'})).filter(i=>i.nome);
+ res.json((await q('INSERT INTO personagens(dono,nome,dados) VALUES($1,$2,$3) RETURNING id,nome,dados',[req.u.id,nome,JSON.stringify({foto,atributos,inventario})]))[0]);
 });
 app.get('/api/salas',async(req,res)=>res.json(await q('SELECT s.id,s.nome,s.mestre,t.nome sistema FROM salas s JOIN membros m ON m.sala=s.id JOIN sistemas t ON t.id=s.sistema WHERE m.usuario=$1 ORDER BY s.id DESC',[req.u.id])));
 app.post('/api/salas',async(req,res)=>{

@@ -1,6 +1,24 @@
 import {useEffect,useState} from 'react';
 const BASE=['Força','Fortitude','Agilidade','Intelecto','Vigor'];
 
+const Lixeira=()=><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>;
+const ESPADA={id:0,nome:'Espada',qtd:1,durabilidade:10,dano:8,dado:'d20'};
+
+function Inventario({itens,setItens}){
+ const mudar=(id,c,v)=>setItens(l=>l.map(i=>i.id===id?{...i,[c]:v}:i));
+ const numero=(i,c,rotulo)=><label>{rotulo}<input type="number" min="0" max="999" value={i[c]} onChange={e=>mudar(i.id,c,e.target.value)}/></label>;
+ return <fieldset className="inventario"><legend>Inventário</legend>
+  {itens.length===0&&<p className="fraco">Nenhum item. Use o botão abaixo.</p>}
+  {itens.map(i=><div key={i.id} className="item">
+   <div className="linha"><input className="item-nome" aria-label="Nome do item" placeholder="Nome do item" required maxLength="40" value={i.nome} onChange={e=>mudar(i.id,'nome',e.target.value)}/>
+    {numero(i,'qtd','Qtd.')}
+    <button type="button" className="lixo" aria-label={'Excluir '+(i.nome||'item')} onClick={()=>setItens(l=>l.filter(x=>x.id!==i.id))}><Lixeira/></button></div>
+   <details><summary>Detalhes</summary><div className="detalhes">
+    {numero(i,'durabilidade','Durabilidade')}{numero(i,'dano','Força (dano)')}
+    <label>Dado de acerto<select value={i.dado} onChange={e=>mudar(i.id,'dado',e.target.value)}>{['d4','d6','d8','d10','d12','d20'].map(d=><option key={d}>{d}</option>)}</select></label>
+   </div></details></div>)}
+  <button type="button" disabled={itens.length>=50} onClick={()=>setItens(l=>[...l,{id:Date.now(),nome:'',qtd:1,durabilidade:'',dano:'',dado:'d20'}])}>+ Adicionar item</button></fieldset>;
+}
 async function reduzir(arquivo){
  const img=await createImageBitmap(arquivo),e=Math.min(1,700/Math.max(img.width,img.height));
  const c=document.createElement('canvas');c.width=Math.round(img.width*e);c.height=Math.round(img.height*e);
@@ -9,6 +27,7 @@ async function reduzir(arquivo){
 function Ficha({api,aoSalvar}){
  const [foto,setFoto]=useState(''),[nome,setNome]=useState(''),[erro,setErro]=useState(''),[salvando,setSalvando]=useState(false);
  const [atributos,setAtributos]=useState(BASE.map((n,i)=>({id:i,nome:n,valor:'',fixo:true})));
+ const [itens,setItens]=useState([ESPADA]);
  const mudar=(id,campo,v)=>setAtributos(l=>l.map(a=>a.id===id?{...a,[campo]:v}:a));
  async function escolher(e){
   const f=e.target.files[0];if(!f)return;setErro('');
@@ -16,12 +35,13 @@ function Ficha({api,aoSalvar}){
  }
  async function salvar(e){
   e.preventDefault();setErro('');setSalvando(true);
-  try{aoSalvar(await api('/personagens',{nome,foto,atributos:atributos.map(({nome,valor})=>({nome,valor}))}))}
+  try{aoSalvar(await api('/personagens',{nome,foto,atributos:atributos.map(({nome,valor})=>({nome,valor})),inventario:itens.map(({id,...i})=>i)}))}
   catch(x){setErro(x.message);setSalvando(false)}
  }
  return <form className="ficha" onSubmit={salvar}>
-  <label className="foto">{foto?<img src={foto} alt="Seu personagem"/>:<span>Foto<br/><small>Toque para enviar um PNG sem fundo</small></span>}
+  <div className="topo"><label className="foto">{foto?<img src={foto} alt="Seu personagem"/>:<span>Foto<br/><small>Toque para enviar um PNG sem fundo</small></span>}
    <input type="file" accept="image/png" onChange={escolher}/></label>
+  <Inventario itens={itens} setItens={setItens}/></div>
   <label>Nome do personagem<br/><input value={nome} onChange={e=>setNome(e.target.value)} required maxLength="60"/></label>
   <div className="atributos">{atributos.map(a=><div key={a.id} className="atributo">
    {a.fixo?<label htmlFor={'v'+a.id}>{a.nome}</label>:<input className="novo" aria-label="Nome do atributo" placeholder="Atributo" required maxLength="30" value={a.nome} onChange={e=>mudar(a.id,'nome',e.target.value)}/>}
@@ -44,5 +64,6 @@ export default function Jogador({api}){
   {lista?.length===0&&<p>Nenhum personagem ainda. Use o botão acima para criar o primeiro.</p>}
   <div className="personagens" aria-live="polite">{lista?.map(p=><article key={p.id}>
    {p.dados?.foto?<img src={p.dados.foto} alt=""/>:<span aria-hidden="true">{p.nome[0].toUpperCase()}</span>}<strong>{p.nome}</strong>
-   {p.dados?.atributos?.map((a,i)=><small key={i}>{a.nome}: {a.valor===''?'-':a.valor}</small>)}</article>)}</div></>;
+   {p.dados?.atributos?.map((a,i)=><small key={i}>{a.nome}: {a.valor===''?'-':a.valor}</small>)}
+   {p.dados?.inventario?.map((i,n)=><small key={'i'+n}>{i.qtd}× {i.nome} (dano {i.dano===''?'-':i.dano}, {i.dado}, durab. {i.durabilidade===''?'-':i.durabilidade})</small>)}</article>)}</div></>;
 }

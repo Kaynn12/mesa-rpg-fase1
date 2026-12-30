@@ -58,3 +58,14 @@ header a{text-decoration:none;padding:.4rem 0}
 .aberta .ficha>:nth-child(2){animation-delay:.06s}.aberta .ficha>:nth-child(3){animation-delay:.12s}.aberta .ficha>:nth-child(n+4){animation-delay:.18s}
 @keyframes surgir{from{opacity:0;transform:translateY(.75rem)}}
 @media (prefers-reduced-motion:reduce){.gaveta,.gaveta section,.gaveta.aberta{transition:none}.aberta .ficha>*{animation:none}}
+.topo{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:1rem;align-items:start}
+@media (max-width:600px){.topo{grid-template-columns:minmax(0,1fr)}}
+.inventario{min-width:0;margin:0;border:1px solid var(--aco);padding:.75rem;display:grid;gap:.6rem}
+.inventario legend{font:700 1.3rem Grenze,Georgia,serif;color:var(--ambar);padding:0 .4rem}
+.item{background:var(--fundo);border-left:3px solid var(--ambar);padding:.5rem}
+.linha{display:flex;align-items:flex-end;gap:.5rem}.linha .item-nome{flex:1;min-width:0}
+.linha label{margin:0;font-size:.75rem}.linha label input{display:block;width:4rem}
+.lixo{border-color:var(--oxido);color:var(--oxido-claro);line-height:0;padding:.65rem}
+.item summary{cursor:pointer;color:var(--ambar);margin-top:.4rem}
+.detalhes{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.5rem}
+.detalhes label{font-size:.8rem;margin:.25rem 0}.detalhes input,.detalhes select{display:block;width:100%}
