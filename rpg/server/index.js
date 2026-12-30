@@ -43,6 +43,11 @@ app.post('/api/sistemas',async(req,res)=>{
  const nome=texto(req.body.nome);if(!nome) return falha(res,400,'Dê um nome ao sistema.');
  res.json((await q('INSERT INTO sistemas(dono,nome) VALUES($1,$2) RETURNING id,nome',[req.u.id,nome]))[0]);
 });
+app.get('/api/personagens',async(req,res)=>res.json(await q('SELECT id,nome FROM personagens WHERE dono=$1 ORDER BY id DESC',[req.u.id])));
+app.post('/api/personagens',async(req,res)=>{
+ const nome=texto(req.body?.nome);if(!nome) return falha(res,400,'Dê um nome ao personagem.');
+ res.json((await q('INSERT INTO personagens(dono,nome) VALUES($1,$2) RETURNING id,nome',[req.u.id,nome]))[0]);
+});
 app.get('/api/salas',async(req,res)=>res.json(await q('SELECT s.id,s.nome,s.mestre,t.nome sistema FROM salas s JOIN membros m ON m.sala=s.id JOIN sistemas t ON t.id=s.sistema WHERE m.usuario=$1 ORDER BY s.id DESC',[req.u.id])));
 app.post('/api/salas',async(req,res)=>{
  const nome=texto(req.body.nome);
