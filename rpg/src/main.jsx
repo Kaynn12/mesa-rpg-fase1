@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';import {createRoot} from 'react-dom/client';import {io} from 'socket.io-client';import './estilos.css';
+import Inicio from './Inicio.jsx';
 
 async function api(url,corpo,method=corpo?'POST':'GET'){
  const r=await fetch('/api'+url,{method,headers:{'Content-Type':'application/json'},body:corpo&&JSON.stringify(corpo)});
@@ -81,7 +82,7 @@ function App(){
  else if(pagina==='sala') tela=<Sala key={arg} id={arg} eu={eu}/>;
  else if(pagina==='sistemas') tela=<Biblioteca/>;
  else if(pagina==='convite') tela=<Convite codigo={arg}/>;
- else tela=<><h1>A mesa está posta</h1><p>Mestre e jogadores na mesma sala, em tempo real.</p><a href={eu?'#/salas':'#/login'}>{eu?'Ver minhas salas':'Entrar ou criar conta'}</a></>;
+ else tela=<Inicio eu={eu}/>;
  return <><header><a href="#/">Início</a><a href="#/salas">Minhas Salas</a><a href="#/sistemas">Biblioteca de Sistemas</a>
   {eu?<button onClick={()=>api('/sair',{}).then(()=>{setEu(null);ir('#/')})}>Sair ({eu.nome})</button>:<a href="#/login">Login</a>}</header><main>{tela}</main></>;
 }
