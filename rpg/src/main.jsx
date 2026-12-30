@@ -77,13 +77,18 @@ function App(){
  if(eu===undefined)return <main>Carregando…</main>;
  const [,pagina,arg]=rota.split('/');
  let tela;
- if(!eu&&['login','salas','sala','sistemas','convite'].includes(pagina)) tela=<Login aoEntrar={u=>{setEu(u);if(pagina==='login')ir('#/salas')}}/>;
+ if(!eu&&['login','perfil','salas','sala','sistemas','convite'].includes(pagina)) tela=<Login aoEntrar={u=>{setEu(u);if(pagina==='login')ir('#/salas')}}/>;
+ else if(pagina==='novidades') tela=<><h1>Novidades</h1><p>Ainda não há novidades. Envie os textos no chat para publicá-los aqui.</p></>;
+ else if(pagina==='perfil'&&eu) tela=<><h1>Perfil</h1><p>{eu.nome}</p><button onClick={()=>api('/sair',{}).then(()=>{setEu(null);ir('#/')})}>Sair</button></>;
  else if(pagina==='salas'||(pagina==='login'&&eu)) tela=<Salas/>;
  else if(pagina==='sala') tela=<Sala key={arg} id={arg} eu={eu}/>;
  else if(pagina==='sistemas') tela=<Biblioteca/>;
  else if(pagina==='convite') tela=<Convite codigo={arg}/>;
  else tela=<Inicio eu={eu}/>;
- return <><header><a href="#/">Início</a><a href="#/salas">Minhas Salas</a><a href="#/sistemas">Biblioteca de Sistemas</a>
-  {eu?<button onClick={()=>api('/sair',{}).then(()=>{setEu(null);ir('#/')})}>Sair ({eu.nome})</button>:<a href="#/login">Login</a>}</header><main>{tela}</main></>;
+ return <><header><a className="logo" href="#/">Logo</a><nav aria-label="Principal">
+  <a href="#/novidades">Novidades</a>
+  {eu&&<a href="#/sistemas">Sistemas de Jogo</a>}
+  <a href={eu?'#/perfil':'#/login'}>{eu?'Perfil':'Entrar'}</a>
+ </nav></header><main>{tela}</main></>;
 }
 createRoot(document.getElementById('raiz')).render(<App/>);

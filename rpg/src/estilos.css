@@ -13,3 +13,7 @@ button{cursor:pointer;border-color:var(--ambar)}button:hover{background:var(--am
 li{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid #8a909955}ul{padding:0}
 .codigo{display:inline-block;background:var(--papel);color:var(--fundo);font:1.8rem 'IBM Plex Mono',monospace;letter-spacing:.2em;padding:.4rem 1rem;border-left:8px solid var(--oxido)}
 .erro{color:var(--oxido-claro)}.fraco{color:var(--aco)}
+header{max-width:none;justify-content:space-between}
+header nav{display:flex;flex-wrap:wrap;gap:1.25rem;margin-left:auto}
+header a{text-decoration:none;padding:.4rem 0}
+.logo{font:700 1.4rem Grenze,Georgia,serif}
