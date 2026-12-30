@@ -83,7 +83,7 @@ function App(){
  let tela;
  if(!eu&&['login','escolher','mestre','jogador','perfil','salas','sala','sistemas','convite'].includes(pagina)) tela=<Login aoEntrar={(u,criou)=>{setEu(u);if(criou&&pagina!=='convite')ir('#/escolher');else if(pagina==='login')ir('#/salas')}}/>;
  else if(pagina==='privacidade'||pagina==='termos') tela=<Legal key={pagina} tipo={pagina}/>;
- else if(pagina==='escolher') tela=<Escolher/>;
+ else if(pagina==='escolher') tela=<Escolher><Formulario botao="Entrar na sala" enviar={async d=>ir('#/sala/'+(await api('/salas/entrar',d)).id)}><Campo nome="codigo" rotulo="Código de convite" maxLength="8"/></Formulario></Escolher>;
  else if(pagina==='mestre'||pagina==='jogador') tela=<Painel nome={pagina==='mestre'?'Mestre':'Jogador'}/>;
  else if(pagina==='novidades') tela=<><h1>Novidades</h1><p>Ainda não há novidades. Envie os textos no chat para publicá-los aqui.</p></>;
  else if(pagina==='perfil'&&eu) tela=<><h1>Perfil</h1><p>{eu.nome}</p><button onClick={()=>api('/sair',{}).then(()=>{setEu(null);ir('#/')})}>Sair</button></>;

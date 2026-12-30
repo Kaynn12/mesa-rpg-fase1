@@ -26,6 +26,9 @@ header a{text-decoration:none;padding:.4rem 0}
 .rodape{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:2rem 1rem;font-size:.8rem}
 .rodape a{color:var(--aco);text-decoration:none}.rodape a:hover{text-decoration:underline}
 .logo{padding:0;line-height:0}header .logo{padding:0}
-.papeis{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.papeis a{display:grid;place-items:center;min-height:14rem;background:var(--painel);border:1px solid var(--ambar);font:700 2rem Grenze,Georgia,serif;color:var(--papel);text-decoration:none}
-.papeis a:hover{background:var(--ambar);color:var(--fundo)}
+.papeis{display:grid;grid-template-columns:1fr 1fr;width:min(96vw,max(20rem,calc((100vh - 16rem)*16/9)));aspect-ratio:16/9;margin-left:50%;transform:translateX(-50%);background:url(/escolha.jpg) center/contain no-repeat}
+.papeis a{display:flex;align-items:flex-end;justify-content:center;padding:.5rem;border:1px solid transparent;text-decoration:none}
+.papeis a:hover,.papeis a:focus-visible{border-color:var(--ambar)}
+.papeis span{font:700 1.5rem Grenze,Georgia,serif;color:var(--papel);background:#0a0a0cd9;border:1px solid var(--ambar);padding:.2rem 1.2rem}
+.por-codigo{text-align:center;font-size:.9rem;margin-top:.75rem}
+.por-codigo summary{cursor:pointer;color:var(--ambar)}
