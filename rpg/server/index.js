@@ -12,6 +12,7 @@ const q=async(s,p)=>(await db.query(s,p)).rows;
 for(const f of (await readdir('migrations')).sort()) await q(await readFile('migrations/'+f,'utf8'));
 
 const app=express();app.set('trust proxy',1);
+app.use('/api/personagens',express.json({limit:'3mb'}));
 app.use(express.json({limit:'50kb'}),cookieParser());
 const http=createServer(app),io=new Server(http);
 const falha=(res,status,erro)=>res.status(status).json({erro});
@@ -43,10 +44,13 @@ app.post('/api/sistemas',async(req,res)=>{
  const nome=texto(req.body.nome);if(!nome) return falha(res,400,'Dê um nome ao sistema.');
  res.json((await q('INSERT INTO sistemas(dono,nome) VALUES($1,$2) RETURNING id,nome',[req.u.id,nome]))[0]);
 });
-app.get('/api/personagens',async(req,res)=>res.json(await q('SELECT id,nome FROM personagens WHERE dono=$1 ORDER BY id DESC',[req.u.id])));
+app.get('/api/personagens',async(req,res)=>res.json(await q('SELECT id,nome,dados FROM personagens WHERE dono=$1 ORDER BY id DESC',[req.u.id])));
 app.post('/api/personagens',async(req,res)=>{
- const nome=texto(req.body?.nome);if(!nome) return falha(res,400,'Dê um nome ao personagem.');
- res.json((await q('INSERT INTO personagens(dono,nome) VALUES($1,$2) RETURNING id,nome',[req.u.id,nome]))[0]);
+ const nome=texto(req.body?.nome),foto=String(req.body?.foto||''),lista=Array.isArray(req.body?.atributos)?req.body.atributos.slice(0,30):[];
+ if(!nome) return falha(res,400,'Dê um nome ao personagem.');
+ if(foto&&(foto.length>2.8e6||!/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(foto))) return falha(res,400,'Envie uma imagem PNG menor.');
+ const atributos=lista.map(a=>({nome:texto(a?.nome,30),valor:a?.valor===''||!Number.isFinite(Number(a?.valor))?'':Math.max(-999,Math.min(999,Math.trunc(Number(a.valor))))})).filter(a=>a.nome);
+ res.json((await q('INSERT INTO personagens(dono,nome,dados) VALUES($1,$2,$3) RETURNING id,nome,dados',[req.u.id,nome,JSON.stringify({foto,atributos})]))[0]);
 });
 app.get('/api/salas',async(req,res)=>res.json(await q('SELECT s.id,s.nome,s.mestre,t.nome sistema FROM salas s JOIN membros m ON m.sala=s.id JOIN sistemas t ON t.id=s.sistema WHERE m.usuario=$1 ORDER BY s.id DESC',[req.u.id])));
 app.post('/api/salas',async(req,res)=>{

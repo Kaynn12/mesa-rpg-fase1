@@ -40,3 +40,12 @@ header a{text-decoration:none;padding:.4rem 0}
 .personagens article{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:1rem;background:var(--painel);border-top:3px solid var(--ambar);overflow-wrap:anywhere;text-align:center}
 .personagens span{display:grid;place-items:center;width:3.5rem;height:3.5rem;border-radius:50%;background:var(--papel);color:var(--fundo);font:700 1.8rem Grenze,Georgia,serif}
 @media (prefers-reduced-motion:reduce){.criar,.criar span{transition:none}.criar:hover{transform:none}}
+.ficha{display:grid;gap:.75rem}
+.foto{justify-self:center;display:grid;place-items:center;width:min(16rem,100%);aspect-ratio:3/4;border:1px dashed var(--ambar);text-align:center;cursor:pointer;position:relative;background:radial-gradient(#b8893b33,transparent 70%);font:700 1.6rem Grenze,Georgia,serif}
+.foto small{font:400 .85rem 'IBM Plex Sans',sans-serif}.foto img{width:100%;height:100%;object-fit:contain;position:absolute}
+.foto input{position:absolute;inset:0;opacity:0;cursor:pointer}.foto:focus-within{outline:2px solid var(--papel)}
+.atributos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:.6rem}
+.atributo{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.5rem .75rem;background:var(--fundo);border-left:3px solid var(--ambar);font:700 1.2rem Grenze,Georgia,serif}
+.atributo .novo{flex:1;min-width:0}
+.atributo .valor{width:4rem;height:3rem;margin-left:auto;text-align:center;padding:0;font:1.2rem 'IBM Plex Mono',monospace;background:var(--papel);color:var(--fundo);border:3px double var(--ambar)}
+.personagens article img{width:100%;height:10rem;object-fit:contain}
