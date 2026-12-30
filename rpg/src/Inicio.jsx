@@ -9,7 +9,7 @@ export default function Inicio({eu}){
   return()=>{removeEventListener('scroll',mover);removeEventListener('resize',mover)};
  },[]);
  return <><div className="capa" ref={capa}><div className="capa-fixa">
-  <img src="/grupo.jpg" alt="Grupo de aventureiros caminhando por uma floresta"/>
+  <img src="/cidade-lua.jpg" alt="Cidade gótica sob a lua, cercada por montanhas"/>
   <div className="capa-titulo"><h1>A mesa está posta</h1><p>Role a página para explorar.</p></div>
   <nav className="capa-opcoes" aria-label="Opções">
    {eu&&<a href="#/escolher" onClick={()=>scrollTo(0,0)}>Iniciar sessão</a>}

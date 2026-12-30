@@ -69,7 +69,7 @@ header a{text-decoration:none;padding:.4rem 0}
 .item summary{cursor:pointer;color:var(--ambar);margin-top:.4rem}
 .detalhes{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.5rem}
 .detalhes label{font-size:.8rem;margin:.25rem 0}.detalhes input,.detalhes select{display:block;width:100%}
-.escolha-fundo{bottom:auto;height:118vh;background:url(/grupo.jpg) center/cover no-repeat;transform:translateY(calc(var(--desce,0)*-18vh));transition:transform .35s ease-out}
+.escolha-fundo{bottom:auto;height:118vh;background:url(/cidade-lua.jpg) center/cover no-repeat;transform:translateY(calc(var(--desce,0)*-18vh));transition:transform .35s ease-out}
 .escolha-fundo::after{content:"";position:absolute;inset:0;background:#0a0a0c80}
 main:has(.escolha-fundo){min-height:115vh}
 .papeis{background:none;gap:.5rem}
