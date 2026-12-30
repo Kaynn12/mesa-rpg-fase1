@@ -12,6 +12,7 @@ export default function Inicio({eu}){
   <img src="/fundo.jpg" alt="Vale com castelos, exércitos e dragões voando ao pôr do sol"/>
   <div className="capa-titulo"><h1>A mesa está posta</h1><p>Role a página para explorar.</p></div>
   <nav className="capa-opcoes" aria-label="Opções">
+   {eu&&<a href="#/escolher" onClick={()=>scrollTo(0,0)}>Iniciar sessão</a>}
    <a href={eu?'#/salas':'#/login'}>{eu?'Minhas Salas':'Entrar ou criar conta'}</a>
    {eu&&<a href="#/sistemas">Biblioteca de Sistemas</a>}
    {!eu&&<><a href="#/salas">Minhas Salas</a><a href="#/sistemas">Biblioteca de Sistemas</a></>}
