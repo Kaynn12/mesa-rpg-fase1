@@ -15,13 +15,13 @@ const Campo=({nome,rotulo,...p})=><label>{rotulo}<br/><input name={nome} require
 
 function Login({aoEntrar}){
  const [novo,setNovo]=useState(false);
- return <section><h1>{novo?'Criar conta':'Entrar'}</h1>
+ return <><div className="login-fundo" aria-hidden="true"/><section className="login"><h1>{novo?'Criar conta':'Entrar'}</h1>
   <Formulario botao={novo?'Criar conta':'Entrar'} enviar={async d=>aoEntrar(await api(novo?'/cadastro':'/login',d))}>
    {novo&&<Campo nome="nome" rotulo="Nome na mesa" maxLength="60"/>}
    <Campo nome="email" rotulo="E-mail" type="email" autoComplete="email"/>
    <Campo nome="senha" rotulo="Senha (mínimo 8 caracteres)" type="password" minLength="8" autoComplete={novo?'new-password':'current-password'}/>
   </Formulario>
-  <button onClick={()=>setNovo(!novo)}>{novo?'Já tenho conta':'Quero me cadastrar'}</button></section>;
+  <button onClick={()=>setNovo(!novo)}>{novo?'Já tenho conta':'Quero me cadastrar'}</button></section></>;
 }
 function Salas(){
  const [salas,setSalas]=useState(),[sistemas,setSistemas]=useState([]),[erro,setErro]=useState('');
