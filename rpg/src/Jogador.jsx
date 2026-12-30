@@ -34,11 +34,11 @@ function Ficha({api,aoSalvar}){
   <p className="erro" role="alert">{erro}</p></form>;
 }
 export default function Jogador({api}){
- const [lista,setLista]=useState(),[aberto,setAberto]=useState(false),[erro,setErro]=useState('');
+ const [lista,setLista]=useState(),[aberto,setAberto]=useState(false),[erro,setErro]=useState(''),[versao,setVersao]=useState(0);
  useEffect(()=>{api('/personagens').then(setLista).catch(e=>setErro(e.message))},[]);
  return <><h1>Painel do Jogador</h1>
   <button className="criar" aria-expanded={aberto} onClick={()=>setAberto(!aberto)}><span aria-hidden="true">+</span>Criar seu personagem</button>
-  {aberto&&<section><Ficha api={api} aoSalvar={p=>{setLista(l=>[p,...(l||[])]);setAberto(false)}}/></section>}
+  <div className={aberto?'gaveta aberta':'gaveta'}><div><section><Ficha key={versao} api={api} aoSalvar={p=>{setLista(l=>[p,...(l||[])]);setAberto(false);setVersao(v=>v+1)}}/></section></div></div>
   <p className="erro" role="alert">{erro}</p>
   <h2>Meus personagens</h2>
   {lista?.length===0&&<p>Nenhum personagem ainda. Use o botão acima para criar o primeiro.</p>}
