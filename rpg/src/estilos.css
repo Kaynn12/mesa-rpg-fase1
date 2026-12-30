@@ -22,3 +22,4 @@ header a{text-decoration:none;padding:.4rem 0}
 .login input{width:100%;background:#0a0a0cb3}
 .login button{background:#0a0a0cd9;text-shadow:none;margin:.25rem 0}
 .login button:hover{background:var(--ambar)}
+.social a{display:block;margin:.5rem 0;padding:.6rem;border:1px solid var(--ambar);background:#0a0a0cd9;color:var(--papel);text-decoration:none;text-shadow:none}

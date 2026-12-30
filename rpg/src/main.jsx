@@ -13,6 +13,7 @@ function Formulario({enviar,botao,children}){
 }
 const Campo=({nome,rotulo,...p})=><label>{rotulo}<br/><input name={nome} required {...p}/></label>;
 
+const AVISOS={'sem-config':'Essa conexão ainda não foi configurada pelo dono do site.',falhou:'Não foi possível conectar. Tente de novo.','sem-email':'A conta escolhida não tem e-mail verificado.','use-senha':'Esse e-mail já tem senha. Entre com e-mail e senha.'};
 function Login({aoEntrar}){
  const [novo,setNovo]=useState(false);
  return <><div className="login-fundo" aria-hidden="true"/><section className="login"><h1>{novo?'Criar conta':'Entrar'}</h1>
@@ -21,7 +22,9 @@ function Login({aoEntrar}){
    <Campo nome="email" rotulo="E-mail" type="email" autoComplete="email"/>
    <Campo nome="senha" rotulo="Senha (mínimo 8 caracteres)" type="password" minLength="8" autoComplete={novo?'new-password':'current-password'}/>
   </Formulario>
-  <button onClick={()=>setNovo(!novo)}>{novo?'Já tenho conta':'Quero me cadastrar'}</button></section></>;
+  <button onClick={()=>setNovo(!novo)}>{novo?'Já tenho conta':'Quero me cadastrar'}</button>
+  <div className="social"><p>Ou conecte com</p><a href="/auth/google">Google</a><a href="/auth/discord">Discord</a>
+   <p role="alert">{AVISOS[location.hash.split('/')[2]]}</p></div></section></>;
 }
 function Salas(){
  const [salas,setSalas]=useState(),[sistemas,setSistemas]=useState([]),[erro,setErro]=useState('');

@@ -1,3 +1,4 @@
+import oauth from './oauth.js';
 import express from 'express';import {createServer} from 'http';import {Server} from 'socket.io';
 import pg from 'pg';import bcrypt from 'bcryptjs';import jwt from 'jsonwebtoken';
 import cookieParser from 'cookie-parser';import {parse} from 'cookie';
@@ -16,7 +17,9 @@ const http=createServer(app),io=new Server(http);
 const falha=(res,status,erro)=>res.status(status).json({erro});
 const texto=(v,max=60)=>typeof v==='string'?v.trim().slice(0,max):'';
 const ler=t=>{try{return jwt.verify(t,SEGREDO)}catch{return null}};
-const logar=(res,u)=>{res.cookie('sessao',jwt.sign({id:u.id,nome:u.nome},SEGREDO,{expiresIn:'30d'}),{httpOnly:true,sameSite:'lax',secure:NODE_ENV==='production',maxAge:2592e6});res.json({id:u.id,nome:u.nome})};
+const darSessao=(res,u)=>res.cookie('sessao',jwt.sign({id:u.id,nome:u.nome},SEGREDO,{expiresIn:'30d'}),{httpOnly:true,sameSite:'lax',secure:NODE_ENV==='production',maxAge:2592e6});
+const logar=(res,u)=>{darSessao(res,u);res.json({id:u.id,nome:u.nome})};
+oauth(app,q,darSessao);
 
 const tentativas=new Map();setInterval(()=>tentativas.clear(),6e5).unref();
 const limite=(req,res,next)=>{const n=(tentativas.get(req.ip)||0)+1;tentativas.set(req.ip,n);n>30?falha(res,429,'Muitas tentativas. Aguarde 10 minutos.'):next()};
