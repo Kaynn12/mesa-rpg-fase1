@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react';import {createRoot} from 'react-dom/client';import {io} from 'socket.io-client';import './estilos.css';
 import Inicio from './Inicio.jsx';
+import Legal from './Legal.jsx';
 
 async function api(url,corpo,method=corpo?'POST':'GET'){
  const r=await fetch('/api'+url,{method,headers:{'Content-Type':'application/json'},body:corpo&&JSON.stringify(corpo)});
@@ -81,6 +82,7 @@ function App(){
  const [,pagina,arg]=rota.split('/');
  let tela;
  if(!eu&&['login','perfil','salas','sala','sistemas','convite'].includes(pagina)) tela=<Login aoEntrar={u=>{setEu(u);if(pagina==='login')ir('#/salas')}}/>;
+ else if(pagina==='privacidade'||pagina==='termos') tela=<Legal key={pagina} tipo={pagina}/>;
  else if(pagina==='novidades') tela=<><h1>Novidades</h1><p>Ainda não há novidades. Envie os textos no chat para publicá-los aqui.</p></>;
  else if(pagina==='perfil'&&eu) tela=<><h1>Perfil</h1><p>{eu.nome}</p><button onClick={()=>api('/sair',{}).then(()=>{setEu(null);ir('#/')})}>Sair</button></>;
  else if(pagina==='salas'||(pagina==='login'&&eu)) tela=<Salas/>;
