@@ -1,3 +1,31 @@
-{"name":"mesa-rpg","private":true,"type":"module",
-"scripts":{"dev":"node --env-file=.env server/index.js & vite","build":"vite build","start":"node server/index.js","test":"node testes/fase1.js"},
-"dependencies":{"bcryptjs":"^2.4.3","cookie":"^0.7.2","cookie-parser":"^1.4.7","express":"^5.1.0","jsonwebtoken":"^9.0.2","pg":"^8.13.0","react":"^18.3.1","react-dom":"^18.3.1","socket.io":"^4.8.1","socket.io-client":"^4.8.1","vite":"^6.3.5","@vitejs/plugin-react":"^4.4.1"}}
+{
+  "name": "mesa-rpg",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file=.env server/index.js & vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test": "node testes/fase1.js",
+    "previa": "node scripts/previa.js",
+    "test:mapas": "node testes/mapas.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.2",
+    "@fontsource/cinzel": "^6.0.1",
+    "@fontsource/cormorant-garamond": "^6.0.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "bcryptjs": "^2.4.3",
+    "cookie": "^0.7.2",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^0.468.0",
+    "pg": "^8.13.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1",
+    "vite": "^6.3.5"
+  }
+}

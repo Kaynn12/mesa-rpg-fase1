@@ -1,17 +1,33 @@
-# Como publicar (sem programar)
+# Atualizar o Mesa RPG
 
-Usa três serviços com plano gratuito: GitHub (arquivos), Neon (banco) e Render (site). Confira os limites atuais de cada um; no plano gratuito do Render o site costuma “dormir” sem uso e demora a abrir.
+## Repositório com a pasta rpg
 
-1. **GitHub**: crie uma conta, clique em *New repository*, marque *Private*. Descompacte o zip e, em *uploading an existing file*, arraste todo o conteúdo da pasta `rpg`. Clique em *Commit changes*.
-2. **Neon** (neon.tech): crie um projeto e copie a *connection string* (começa com `postgresql://`).
-3. **Render** (render.com): *New* > *Web Service* > conecte o repositório.
-   - Build Command: `npm install --include=dev && npm run build`
-   - Start Command: `npm start`
-4. Em *Environment*, adicione:
-   - `DATABASE_URL`: o texto copiado do Neon
-   - `SEGREDO`: um texto aleatório com 40 ou mais caracteres (não compartilhe)
-   - `NODE_ENV`: `production`
-5. Clique em *Create Web Service*. Quando aparecer *Live*, abra o endereço. As tabelas do banco são criadas sozinhas.
+1. Guarde uma cópia do banco e confira se houve alterações no repositório depois do ZIP usado como base (commit `7be97e27f0e18b3fcbdb6709736710d44c943c7a`).
+2. Extraia o ZIP e mescle **o conteúdo de rpg/** com a pasta **rpg/** que já existe no repositório. Mantenha um único nível, com `rpg/package.json`, `rpg/server/`, `rpg/shared/`, `rpg/src/`, `rpg/public/` e `rpg/migrations/`. Inclua os demais arquivos da versão nova. Preserve seu `.env` local. Não envie o .env, segredos, node_modules ou dist para o GitHub.
+3. O servidor e o cliente precisam ser atualizados juntos. No serviço Node que já executa o projeto, mantenha a raiz de trabalho em `rpg` quando o repositório tiver esse subdiretório. Use Node 22.16+ ou 24. O comando de compilação é `npm ci && npm run build` e o de inicialização é `npm start`.
+4. Mantenha `DATABASE_URL` do PostgreSQL e o mesmo `SEGREDO` da instalação. Em produção, use `NODE_ENV=production` e HTTPS. O servidor aceita a porta definida por `PORT`. As configurações opcionais de acesso pelo Google e Discord continuam em `server/oauth.js`.
+5. Na inicialização, o servidor lê as migrações em ordem. A migração 004 cria a tabela `mapas` se ela ainda não existir. O usuário do banco precisa ter permissão para isso. As tabelas anteriores continuam no lugar.
+6. A sala online precisa de um serviço Node com Socket.IO e acesso ao PostgreSQL. Use uma instância de servidor. A distribuição dos eventos e da presença entre várias instâncias não está configurada. Em um proxy próprio, encaminhe `/socket.io/` com suporte a WebSocket e às requisições de polling.
 
-## Testar com três pessoas
-Abra o site em três navegadores (ou janelas anônimas de navegadores diferentes). Na primeira, cadastre-se, crie um sistema e uma sala. Nas outras duas, cadastre-se usando o link de convite. Confira a presença, recarregue a página e remova um jogador.
+## Teste local
+
+Em uma instalação nova, abra um terminal na pasta `rpg/`. Faça uma cópia de `.env.example` chamada `.env`. Use a URL de um PostgreSQL de teste e um segredo aleatório exclusivo com pelo menos 40 caracteres. Para compilar e executar a versão de produção localmente com cookies de desenvolvimento, use os comandos abaixo.
+
+```sh
+npm ci
+npm run build
+node --env-file=.env server/index.js
+```
+
+Abra http://localhost:3000. Se quiser recarregamento durante a edição do código, use `npm run dev` no lugar do último comando e abra a URL mostrada pelo Vite.
+
+## Conferência em grupo
+
+Use dois perfis de navegador separados. Crie uma sala no primeiro e use o convite no segundo. Teste criar e mover um token, desenhar, recarregar e importar uma cena. Confira se o indicador mostra “Ao vivo”.
+
+Os comandos abaixo usam o servidor de teste em execução e criam contas e salas. Execute-os somente em um banco descartável, nunca na instalação dos seus amigos. Para outra porta, configure a variável `URL`.
+
+```sh
+npm test
+npm run test:mapas
+```

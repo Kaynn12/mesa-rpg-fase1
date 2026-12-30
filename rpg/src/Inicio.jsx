@@ -1,22 +1,52 @@
-import {useEffect,useRef} from 'react';import './inicio.css';
+import { ArrowRight, BookOpen, Map, Users, Swords, ChevronRight, Compass } from 'lucide-react'
+import { Brasa } from './UI.jsx'
+import './inicio.css'
 
-export default function Inicio({eu}){
- const capa=useRef(null);
- useEffect(()=>{
-  const mover=()=>{const el=capa.current,r=el.getBoundingClientRect();
-   const p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));el.style.setProperty('--p',p)};
-  mover();addEventListener('scroll',mover,{passive:true});addEventListener('resize',mover);
-  return()=>{removeEventListener('scroll',mover);removeEventListener('resize',mover)};
- },[]);
- return <><div className="capa" ref={capa}><div className="capa-fixa">
-  <img src="/cidade-lua.jpg" alt="Cidade gótica sob a lua, cercada por montanhas"/>
-  <div className="capa-titulo"><h1>A mesa está posta</h1><p>Role a página para explorar.</p></div>
-  <nav className="capa-opcoes" aria-label="Opções">
-   {eu&&<a href="#/escolher" onClick={()=>scrollTo(0,0)}>Iniciar sessão</a>}
-   <a href={eu?'#/salas':'#/login'}>{eu?'Minhas Salas':'Entrar ou criar conta'}</a>
-   {eu&&<a href="#/sistemas">Biblioteca de Sistemas</a>}
-   {!eu&&<><a href="#/salas">Minhas Salas</a><a href="#/sistemas">Biblioteca de Sistemas</a></>}
-  </nav>
- </div></div>
- <footer className="rodape"><a href="#/privacidade">Política de Privacidade</a><a href="#/termos">Termos de Serviço</a></footer></>;
+const atalhos = [
+  ['salas', 'Minhas salas', 'grupo', Users],
+  ['oficina', 'Oficina de mapas', 'floresta', Map],
+  ['sistemas', 'Biblioteca de sistemas', 'cartas', BookOpen],
+]
+export default function Inicio({ eu }) {
+  return (
+    <div className="capa">
+      <div className="paisagem">
+        <img src="/cidade-lua.jpg" alt="Uma cidade gótica sob a luz da lua" />
+        <Brasa />
+      </div>
+      <div className="convocacao">
+        <div className="chapeu">
+          <Compass /> RPG de mesa online
+          <i />
+        </div>
+        <h1>
+          A mesa
+          <br />
+          <em>está posta.</em>
+        </h1>
+        <p>Reúna seus amigos, dê vida aos personagens e explore o mesmo mapa em tempo real.</p>
+        <div className="chamadas">
+          <a className="botao ouro" href={eu ? '#/escolher' : '#/login'}>
+            <Swords />
+            {eu ? 'Iniciar sessão' : 'Entrar ou criar conta'}
+            <ArrowRight />
+          </a>
+          <a className="botao discreto" href="#/oficina">
+            <Map />
+            Criar mapa
+          </a>
+        </div>
+      </div>
+      <nav className="atalhos" aria-label="Acesso rápido">
+        {atalhos.map(([url, t, img, I]) => (
+          <a key={url} href={'#/' + url}>
+            <img src={'/' + img + '.jpg'} alt="" />
+            <I />
+            <strong>{t}</strong>
+            <ChevronRight />
+          </a>
+        ))}
+      </nav>
+    </div>
+  )
 }
