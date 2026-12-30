@@ -17,7 +17,7 @@ header{max-width:none;justify-content:space-between}
 header nav{display:flex;flex-wrap:wrap;gap:1.25rem;margin-left:auto}
 header a{text-decoration:none;padding:.4rem 0}
 .logo{font:700 1.4rem Grenze,Georgia,serif}
-.login-fundo{position:fixed;inset:0;z-index:-1;background:#000 url(/cidade.jpg) center/contain no-repeat}
+.login-fundo{position:fixed;inset:0;z-index:-1;background:#000 url(/login.jpg) center/contain no-repeat}
 .login{max-width:24rem;margin:2rem auto;background:transparent;border:0;text-align:center;text-shadow:0 1px 3px #000,0 0 10px #000,0 0 18px #000}
 .login input{width:100%;background:#0a0a0cb3}
 .login button{background:#0a0a0cd9;text-shadow:none;margin:.25rem 0}
