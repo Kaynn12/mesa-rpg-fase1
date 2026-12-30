@@ -25,8 +25,8 @@ const tentativas=new Map();setInterval(()=>tentativas.clear(),6e5).unref();
 const limite=(req,res,next)=>{const n=(tentativas.get(req.ip)||0)+1;tentativas.set(req.ip,n);n>30?falha(res,429,'Muitas tentativas. Aguarde 10 minutos.'):next()};
 
 app.post('/api/cadastro',limite,async(req,res)=>{
- const nome=texto(req.body.nome),email=texto(req.body.email,120).toLowerCase(),senha=String(req.body.senha||'');
- if(!nome||!email.includes('@')||senha.length<8) return falha(res,400,'Informe nome, e-mail e senha com 8 ou mais caracteres.');
+ const email=texto(req.body.email,120).toLowerCase(),nome=texto(req.body.nome)||email.split('@')[0].slice(0,60)||'Jogador',senha=String(req.body.senha||'');
+ if(!email.includes('@')||senha.length<8) return falha(res,400,'Informe e-mail e senha com 8 ou mais caracteres.');
  const [u]=await q('INSERT INTO usuarios(nome,email,senha) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING id,nome',[nome,email,await bcrypt.hash(senha,12)]);
  u?logar(res,u):falha(res,409,'Esse e-mail já tem conta.');
 });

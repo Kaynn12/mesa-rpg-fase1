@@ -26,9 +26,9 @@ export default function oauth(app,q,darSessao){
   const d=p.ler(await(await fetch(p.eu,{headers:{Authorization:'Bearer '+t.access_token}})).json());
   if(!d.email||d.ok!==true) return erro(res,'sem-email');
   const email=d.email.toLowerCase();
-  await q("INSERT INTO usuarios(nome,email,senha) VALUES($1,$2,'') ON CONFLICT DO NOTHING",[String(d.nome||'Jogador').slice(0,60),email]);
+  const novo=await q("INSERT INTO usuarios(nome,email,senha) VALUES($1,$2,'') ON CONFLICT DO NOTHING RETURNING id",[String(d.nome||'Jogador').slice(0,60),email]);
   const [u]=await q('SELECT id,nome,senha FROM usuarios WHERE email=$1',[email]);
   if(u.senha) return erro(res,'use-senha');
-  darSessao(res,u);res.redirect('/#/salas');
+  darSessao(res,u);res.redirect(novo.length?'/#/escolher':'/#/salas');
  });
 }

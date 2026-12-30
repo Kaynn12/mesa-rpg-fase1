@@ -1,7 +1,7 @@
 const CONTATO='suportt12@myyahoo.com';
 const PAGINAS={
  privacidade:['Política de Privacidade',[
-  ['Dados que coletamos','Nome, e-mail e senha (guardada apenas em formato protegido). Ao conectar pelo Google ou Discord, recebemos seu nome e e-mail. Também guardamos as salas, participações e sistemas que você cria. O endereço IP é usado para limitar tentativas de acesso e pode constar em registros técnicos da hospedagem.'],
+  ['Dados que coletamos','E-mail, senha (guardada apenas em formato protegido) e um nome de exibição, formado pelo início do seu e-mail. Ao conectar pelo Google ou Discord, recebemos seu nome e e-mail. Também guardamos as salas, participações e sistemas que você cria. O endereço IP é usado para limitar tentativas de acesso e pode constar em registros técnicos da hospedagem.'],
   ['Para que usamos','Para criar e proteger sua conta e fazer o site funcionar. Não vendemos dados nem exibimos anúncios.'],
   ['Cookies','Usamos cookies necessários para manter você conectado e proteger a conexão com Google e Discord.'],
   ['Serviços de terceiros','Render (hospedagem), Neon (banco de dados, nos Estados Unidos), Google Fonts (fontes) e, se você escolher, Google e Discord (acesso).'],

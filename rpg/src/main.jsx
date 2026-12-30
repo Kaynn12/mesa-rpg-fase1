@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';import {createRoot} from 'react-dom/client';import {io} from 'socket.io-client';import './estilos.css';
 import Inicio from './Inicio.jsx';
 import Legal from './Legal.jsx';
+import {Escolher,Painel} from './Papel.jsx';
 
 async function api(url,corpo,method=corpo?'POST':'GET'){
  const r=await fetch('/api'+url,{method,headers:{'Content-Type':'application/json'},body:corpo&&JSON.stringify(corpo)});
@@ -18,9 +19,8 @@ const AVISOS={'sem-config':'Essa conexão ainda não foi configurada pelo dono d
 function Login({aoEntrar}){
  const [novo,setNovo]=useState(false);
  return <><div className="login-fundo" aria-hidden="true"/><section className="login"><h1>{novo?'Criar conta':'Entrar'}</h1>
-  <Formulario botao={novo?'Criar conta':'Entrar'} enviar={async d=>aoEntrar(await api(novo?'/cadastro':'/login',d))}>
-   {novo&&<Campo nome="nome" rotulo="Nome na mesa" maxLength="60"/>}
-   <Campo nome="email" rotulo="E-mail" type="email" autoComplete="email"/>
+  <Formulario botao={novo?'Criar conta':'Entrar'} enviar={async d=>aoEntrar(await api(novo?'/cadastro':'/login',d),novo)}>
+      <Campo nome="email" rotulo="E-mail" type="email" autoComplete="email"/>
    <Campo nome="senha" rotulo="Senha (mínimo 8 caracteres)" type="password" minLength="8" autoComplete={novo?'new-password':'current-password'}/>
   </Formulario>
   <button onClick={()=>setNovo(!novo)}>{novo?'Já tenho conta':'Quero me cadastrar'}</button>
@@ -81,8 +81,10 @@ function App(){
  if(eu===undefined)return <main>Carregando…</main>;
  const [,pagina,arg]=rota.split('/');
  let tela;
- if(!eu&&['login','perfil','salas','sala','sistemas','convite'].includes(pagina)) tela=<Login aoEntrar={u=>{setEu(u);if(pagina==='login')ir('#/salas')}}/>;
+ if(!eu&&['login','escolher','mestre','jogador','perfil','salas','sala','sistemas','convite'].includes(pagina)) tela=<Login aoEntrar={(u,criou)=>{setEu(u);if(criou&&pagina!=='convite')ir('#/escolher');else if(pagina==='login')ir('#/salas')}}/>;
  else if(pagina==='privacidade'||pagina==='termos') tela=<Legal key={pagina} tipo={pagina}/>;
+ else if(pagina==='escolher') tela=<Escolher/>;
+ else if(pagina==='mestre'||pagina==='jogador') tela=<Painel nome={pagina==='mestre'?'Mestre':'Jogador'}/>;
  else if(pagina==='novidades') tela=<><h1>Novidades</h1><p>Ainda não há novidades. Envie os textos no chat para publicá-los aqui.</p></>;
  else if(pagina==='perfil'&&eu) tela=<><h1>Perfil</h1><p>{eu.nome}</p><button onClick={()=>api('/sair',{}).then(()=>{setEu(null);ir('#/')})}>Sair</button></>;
  else if(pagina==='salas'||(pagina==='login'&&eu)) tela=<Salas/>;
