@@ -13,3 +13,5 @@ body{overflow-x:clip}
  .capa img{transform:none;object-position:38% 50%;transition:none}
  .capa-opcoes{opacity:1;transform:none}
 }
+.capa img{object-fit:contain;object-position:50% 50%;transform:translateY(calc(var(--p)*-12%))}
+@media (prefers-reduced-motion:reduce){.capa img{transform:none}}

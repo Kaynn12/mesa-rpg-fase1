@@ -9,7 +9,7 @@ export default function Inicio({eu}){
   return()=>{removeEventListener('scroll',mover);removeEventListener('resize',mover)};
  },[]);
  return <div className="capa" ref={capa}><div className="capa-fixa">
-  <img src="/fundo.jpg" alt="Rei cavaleiro com espada diante de um dragão em um campo de batalha em chamas"/>
+  <img src="/fundo.jpg" alt="Vale com castelos, exércitos e dragões voando ao pôr do sol"/>
   <div className="capa-titulo"><h1>A mesa está posta</h1><p>Role a página para explorar.</p></div>
   <nav className="capa-opcoes" aria-label="Opções">
    <a href={eu?'#/salas':'#/login'}>{eu?'Minhas Salas':'Entrar ou criar conta'}</a>
