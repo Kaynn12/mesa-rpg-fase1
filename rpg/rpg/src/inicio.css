@@ -1,0 +1,17 @@
+body{overflow-x:clip}
+.capa{--p:0;height:220vh;width:100vw;margin:-1rem 0 0 calc(50% - 50vw)}
+.capa-fixa{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.capa img{width:100%;height:100%;object-fit:cover;object-position:50% calc(30% + var(--p)*60%);transform:translateY(calc(var(--p)*-22%));transition:transform .35s ease-out,object-position .35s ease-out}
+@media (max-aspect-ratio:1/1){.capa img{object-position:38% calc(30% + var(--p)*60%)}}
+.capa-titulo{position:absolute;top:0;left:0;right:0;padding:1.5rem 1rem 4rem;text-align:center;background:linear-gradient(#0a0a0cee 45%,transparent)}
+.capa-titulo h1,.capa-titulo p{margin:0}
+.capa-opcoes{position:absolute;bottom:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:5rem 1rem 2rem;background:linear-gradient(transparent,#0a0a0c 35%);opacity:var(--p);transform:translateY(calc((1 - var(--p))*3rem))}
+.capa-opcoes:focus-within{opacity:1;transform:none}
+.capa-opcoes a{width:min(20rem,100%);text-align:center;padding:.8rem;border:1px solid var(--ambar);background:var(--fundo);color:var(--papel);text-decoration:none}
+@media (prefers-reduced-motion:reduce){
+ .capa{height:auto}.capa-fixa{position:relative}
+ .capa img{transform:none;object-position:38% 50%;transition:none}
+ .capa-opcoes{opacity:1;transform:none}
+}
+.capa img{object-fit:contain;object-position:50% 50%;transform:translateY(calc(var(--p)*-12%))}
+@media (prefers-reduced-motion:reduce){.capa img{transform:none}}

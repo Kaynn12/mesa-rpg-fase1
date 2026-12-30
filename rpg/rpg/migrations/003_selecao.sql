@@ -1,0 +1,1 @@
+ALTER TABLE membros ADD COLUMN IF NOT EXISTS personagem int REFERENCES personagens ON DELETE SET NULL;
