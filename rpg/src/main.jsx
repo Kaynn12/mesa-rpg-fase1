@@ -90,7 +90,8 @@ function App(){
  else if(pagina==='sistemas') tela=<Biblioteca/>;
  else if(pagina==='convite') tela=<Convite codigo={arg}/>;
  else tela=<Inicio eu={eu}/>;
- return <><header><a className="logo" href="#/">Logo</a><nav aria-label="Principal">
+ return <><header><a className="logo" href="#/" onClick={()=>scrollTo(0,0)}><img src="/logo.jpg" alt="Logo K, voltar ao início" width="52" height="52"/></a><nav aria-label="Principal">
+  <a href="#/" onClick={()=>scrollTo(0,0)}>Início</a>
   <a href="#/novidades">Novidades</a>
   {eu&&<a href="#/sistemas">Sistemas de Jogo</a>}
   <a href={eu?'#/perfil':'#/login'}>{eu?'Perfil':'Entrar'}</a>
