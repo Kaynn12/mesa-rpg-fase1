@@ -1,6 +1,10 @@
 import ruinas from './ruinas.webp'
-const galeria = import.meta.glob('./atlas/*.webp', { eager: true, import: 'default', query: '?url' })
-export const retrato = (n) => (typeof n === 'number' ? galeria['./atlas/rosto-' + n + '.webp'] : n)
+const galeria = import.meta.glob(['./atlas/solo-*.webp', './figuras/*.png'], {
+  eager: true,
+  import: 'default',
+  query: '?url',
+})
+export const retrato = (n) => (typeof n === 'number' ? galeria['./figuras/' + n + '.png'] : n)
 export const solo = (n) => galeria['./atlas/solo-' + n + '.webp']
 export function paisagem(f) {
   if (typeof f === 'number')
@@ -24,7 +28,7 @@ export async function comprimir(arquivo, pequeno = false) {
       c.width = Math.max(1, Math.round(img.width * escala))
       c.height = Math.max(1, Math.round(img.height * escala))
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
-      const url = c.toDataURL('image/webp', 0.89)
+      const url = c.toDataURL(pequeno && arquivo.type === 'image/png' ? 'image/png' : 'image/webp', 0.89)
       if (url.length <= (pequeno ? 85000 : 2000000)) return { url, proporcao: c.width / c.height }
       escala *= 0.75
     }

@@ -5,7 +5,7 @@
   flex-direction: column;
   background:
     linear-gradient(#08141adb, #070e16f7),
-    url(/floresta.jpg) center/cover fixed;
+    url(/cenarios/taverna.webp) center/cover fixed;
 }
 .site main {
   width: min(1110px, 90%);
@@ -139,7 +139,7 @@
 .pag-login {
   background:
     linear-gradient(90deg, #030b13e3, #0a162543),
-    url(/login.jpg) center/cover;
+    url(/cenarios/viagem.webp) center/cover;
 }
 .pag-login main,
 .pag-selecionar main {
@@ -190,7 +190,7 @@
 .pag-escolher {
   background:
     linear-gradient(#020a15ad, #050d18eb),
-    url(/cidade-lua.jpg) center/cover;
+    url(/cenarios/acervo.webp) center/cover;
 }
 .escolha {
   text-align: center;
@@ -228,12 +228,13 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: url(/escolha.jpg) left center/200% 100% no-repeat;
+  background: url(/cenarios/papel-0.webp) center 20% / cover no-repeat;
   z-index: -2;
   transition: transform 0.55s;
 }
 .papeis a:last-child:before {
-  background-position: right center;
+  background-image: url(/cenarios/papel-1.webp);
+  background-position: center 20%;
 }
 .papeis a:after {
   z-index: -1;
@@ -350,7 +351,7 @@
 .pag-selecionar {
   background:
     linear-gradient(#08121bd9, #07121cf5),
-    url(/painel.jpg) center/cover fixed;
+    url(/cenarios/viagem.webp) center/cover fixed;
 }
 .criar {
   width: 100%;
@@ -362,7 +363,7 @@
   border: 1px dashed #c49d62;
   background:
     linear-gradient(105deg, #21333df5, #08121957),
-    url(/floresta.jpg) center 60% / cover;
+    url(/cenarios/taverna.webp) center 60% / cover;
   color: var(--papel);
 }
 .criar span {
@@ -705,11 +706,11 @@ th {
     padding: 20px;
   }
   .papeis a:before {
-    background-size: 200% auto;
-    background-position: left 29%;
+    background-size: cover;
+    background-position: center 18%;
   }
   .papeis a:last-child:before {
-    background-position: right 29%;
+    background-position: center 18%;
   }
   .papeis span {
     font-size: 1.55rem;

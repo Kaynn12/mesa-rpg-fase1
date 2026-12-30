@@ -1,3 +1,4 @@
+import { oficinas } from './oficinas.js'
 import { instalarMapas } from './mapas.js'
 import oauth from './oauth.js'
 import express from 'express'
@@ -20,7 +21,10 @@ for (const f of (await readdir('migrations')).sort()) await q(await readFile('mi
 
 const app = express()
 app.set('trust proxy', 1)
-app.use('/api/personagens', express.json({ limit: '3mb' }))
+app.use(
+  ['/api/personagens', '/api/secoes', '/api/tokens', '/api/sistemas', '/api/perfil'],
+  express.json({ limit: '3mb' }),
+)
 app.use(express.json({ limit: '50kb' }), cookieParser())
 const http = createServer(app),
   io = new Server(http, { maxHttpBufferSize: 6e6 })
@@ -42,7 +46,7 @@ const darSessao = (res, u) =>
   })
 const logar = (res, u) => {
   darSessao(res, u)
-  res.json({ id: u.id, nome: u.nome })
+  res.json({ id: u.id, nome: u.nome, perfil: u.perfil || {} })
 }
 oauth(app, q, darSessao)
 
@@ -77,7 +81,6 @@ app.use('/api', (req, res, next) => {
   req.u = ler(req.cookies.sessao)
   req.u ? next() : falha(res, 401, 'Entre na sua conta.')
 })
-app.get('/api/eu', (req, res) => res.json({ id: req.u.id, nome: req.u.nome }))
 
 app.get('/api/sistemas', async (req, res) =>
   res.json(await q('SELECT id,nome FROM sistemas WHERE dono=$1 ORDER BY nome', [req.u.id])),
@@ -128,11 +131,19 @@ const limpar = (l) =>
     .map((i) => ({
       nome: texto(i?.nome, 40),
       qtd: num(i?.qtd),
+      ...(i?.secao
+        ? {
+            secao: texto(i.secao, 60),
+            descricao: texto(i.descricao, 600),
+            categoria: texto(i.categoria, 35),
+          }
+        : {}),
       durabilidade: num(i?.durabilidade),
       dano: num(i?.dano),
       dado: ['d4', 'd6', 'd8', 'd10', 'd12', 'd20'].includes(i?.dado) ? i.dado : 'd20',
     }))
     .filter((i) => i.nome)
+oficinas({ app, q, darSessao, limpar, avisar, io })
 const meu = async (req) =>
   (
     await q('SELECT id,nome,dados FROM personagens WHERE id=$1 AND dono=$2', [

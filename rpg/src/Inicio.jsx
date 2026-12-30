@@ -1,17 +1,20 @@
-import { ArrowRight, BookOpen, Map, Users, Swords, ChevronRight, Compass } from 'lucide-react'
+import { ArrowRight, BookOpen, Map, Anvil, Users, Swords, ChevronRight, Compass } from 'lucide-react'
 import { Brasa } from './UI.jsx'
 import './inicio.css'
 
 const atalhos = [
-  ['salas', 'Minhas salas', 'grupo', Users],
-  ['oficina', 'Oficina de mapas', 'floresta', Map],
-  ['sistemas', 'Biblioteca de sistemas', 'cartas', BookOpen],
+  ['salas', 'Minhas salas', 'taverna', Users],
+  ['oficina', 'Oficinas', 'forja', Anvil],
+  ['sistemas', 'Biblioteca de sistemas', 'acervo', BookOpen],
 ]
 export default function Inicio({ eu }) {
   return (
     <div className="capa">
       <div className="paisagem">
-        <img src="/cidade-lua.jpg" alt="Uma cidade gótica sob a luz da lua" />
+        <img
+          src="/cenarios/torre.webp"
+          alt="Mesa com dados e miniaturas diante de um castelo sob a lua"
+        />
         <Brasa />
       </div>
       <div className="convocacao">
@@ -31,7 +34,7 @@ export default function Inicio({ eu }) {
             {eu ? 'Iniciar sessão' : 'Entrar ou criar conta'}
             <ArrowRight />
           </a>
-          <a className="botao discreto" href="#/oficina">
+          <a className="botao discreto" href="#/oficina/mapas">
             <Map />
             Criar mapa
           </a>
@@ -40,7 +43,7 @@ export default function Inicio({ eu }) {
       <nav className="atalhos" aria-label="Acesso rápido">
         {atalhos.map(([url, t, img, I]) => (
           <a key={url} href={'#/' + url}>
-            <img src={'/' + img + '.jpg'} alt="" />
+            <img src={'/cenarios/' + img + '.webp'} alt="" />
             <I />
             <strong>{t}</strong>
             <ChevronRight />

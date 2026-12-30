@@ -94,7 +94,7 @@ export function useRede(id, api, inicial) {
         }
         atualizar(novo)
         try {
-          localStorage.setItem('mesa-oficina-v1', JSON.stringify(novo.mapa))
+          localStorage.setItem(inicial.chave, JSON.stringify(novo.mapa))
         } catch {
           informar('Use Exportar para guardar o mapa neste dispositivo.')
         }

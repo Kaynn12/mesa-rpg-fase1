@@ -7,6 +7,7 @@ import {
   UserPlus,
   Download,
   BookOpen,
+  ScrollText,
   Compass,
   HardDrive,
   MousePointer2,
@@ -23,6 +24,15 @@ import { Marca, Modal, Ornamento } from '../UI.jsx'
 import { exportar } from './arte.js'
 import './mesa.css'
 
+function Regras({ api, id }) {
+  const [texto, set] = useState('Carregando…')
+  useEffect(() => {
+    api('/salas/' + id + '/regras')
+      .then((r) => set(r.regras || 'Não há regras disponíveis para leitura.'))
+      .catch((e) => set(e.message))
+  }, [api, id])
+  return <div className="leitura">{texto}</div>
+}
 function Guia() {
   return (
     <div className="pilha guia">
@@ -108,6 +118,7 @@ export default function Mesa({ id, api, eu, inicial, voltar }) {
     novo: 'Novo mapa',
     grupo: 'Convidar e gerenciar',
     ajuda: 'Guia da mesa',
+    regras: 'Regras do sistema',
   }
   return (
     <div className={'mesa' + (ampliado ? ' ampliada' : '') + (recolhido ? ' recolhida' : '')}>
@@ -116,9 +127,9 @@ export default function Mesa({ id, api, eu, inicial, voltar }) {
           <Marca />
         ) : (
           <a
-            href={demo ? '#/' : '#/salas'}
+            href={demo ? '#/oficina' : '#/salas'}
             className="voltar"
-            aria-label={demo ? 'Voltar ao início' : 'Voltar às salas'}
+            aria-label={demo ? 'Voltar às oficinas' : 'Voltar às salas'}
           >
             <ChevronLeft />
             <Marca />
@@ -141,6 +152,16 @@ export default function Mesa({ id, api, eu, inicial, voltar }) {
             </>
           )}
         </div>
+        {!demo && (
+          <button
+            className="icone ajuda"
+            title="Regras do sistema"
+            aria-label="Regras do sistema"
+            onClick={() => abrir('regras')}
+          >
+            <ScrollText />
+          </button>
+        )}
         <button
           className="icone ajuda"
           aria-label="Guia da mesa"
@@ -225,7 +246,9 @@ export default function Mesa({ id, api, eu, inicial, voltar }) {
       </aside>
       {janela && (
         <Modal titulo={titulos[janela]} fechar={fechar}>
-          {janela === 'token' ? (
+          {janela === 'regras' ? (
+            <Regras api={api} id={id} />
+          ) : janela === 'token' ? (
             <TokenForm {...{ m, enviar, fechar, api }} t={token} />
           ) : janela === 'ajuda' ? (
             <Guia />

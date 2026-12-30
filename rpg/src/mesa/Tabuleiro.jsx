@@ -304,6 +304,10 @@ export function Tabuleiro({
           </svg>
           {m.tokens.map((t) => {
             const movendo = rascunho?.t?.id === t.id && rascunho?.destino
+            const ponto = movendo || ecos[t.id] || t
+            const altura = Math.min(alt * 0.85, Math.max(40, un * t.tamanho * 1.7))
+            const largura = Math.min(larg, altura * 0.61)
+            const topo = limitar(ponto.y * un - altura * 0.72, 0, Math.max(0, alt - altura - 18))
             return (
               <button
                 key={t.id}
@@ -311,9 +315,11 @@ export function Tabuleiro({
                 className={'peca' + (movendo ? ' arrastando' : '')}
                 data-token={t.id}
                 style={{
-                  ...estilo(movendo || ecos[t.id] || t),
+                  left: limitar(ponto.x * un, largura / 2, larg - largura / 2),
+                  top: topo,
+                  height: altura,
                   '--aro': t.cor,
-                  width: Math.max(23, un * t.tamanho),
+                  width: largura,
                 }}
                 onKeyDown={(e) => {
                   const d = {

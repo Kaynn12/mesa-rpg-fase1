@@ -1,5 +1,6 @@
 import { base, cores, validarMapa } from '../../shared/mapa.js'
-export function local() {
+export function local(usuario) {
+  const chave = usuario ? 'mesa-oficina-v1-' + usuario : 'mesa-oficina-v1'
   let mapa = base()
   mapa.tokens = [
     ['Lyra', 0, 1, 7.5, 6.5, 1.6],
@@ -17,7 +18,7 @@ export function local() {
     tamanho,
   }))
   try {
-    mapa = validarMapa(JSON.parse(localStorage.getItem('mesa-oficina-v1')))
+    mapa = validarMapa(JSON.parse(localStorage.getItem(chave)))
   } catch {}
-  return { mapa, cena: 0, versao: 0 }
+  return { mapa, cena: 0, versao: 0, chave }
 }

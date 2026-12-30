@@ -37,7 +37,7 @@ export function Paleta({ valor, mudar }) {
     </div>
   )
 }
-function Envio({ aoLer, mini, children }) {
+function Envio({ aoLer, mini, children, carregando }) {
   const [erro, setErro] = useState(''),
     [aguarde, setAguarde] = useState(false)
   return (
@@ -55,12 +55,14 @@ function Envio({ aoLer, mini, children }) {
             e.target.value = ''
             setErro('')
             setAguarde(true)
+            carregando?.(true)
             try {
               aoLer(await comprimir(f, mini))
             } catch (x) {
               setErro(x.message)
             } finally {
               setAguarde(false)
+              carregando?.(false)
             }
           }}
         />
@@ -92,7 +94,7 @@ function livre(m) {
   }
   return { x: m.colunas / 2, y: m.linhas / 2 }
 }
-function DaFicha({ api, mudar }) {
+function DaFicha({ api, mudar, carregando }) {
   const [opcoes, setOpcoes] = useState([]),
     [erro, setErro] = useState(''),
     [aguarde, setAguarde] = useState(false)
@@ -107,6 +109,7 @@ function DaFicha({ api, mudar }) {
     const p = opcoes.find((p) => p.id === Number(e.target.value))
     if (!p) return
     setAguarde(true)
+    carregando(true)
     try {
       const dados = { nome: p.nome.slice(0, 30) }
       if (p.dados?.foto?.startsWith('data:image/png;base64,')) {
@@ -118,6 +121,7 @@ function DaFicha({ api, mudar }) {
       setErro('Escolha outro retrato ou envie uma imagem.')
     } finally {
       setAguarde(false)
+      carregando(false)
     }
   }
   return (
@@ -134,9 +138,40 @@ function DaFicha({ api, mudar }) {
     </label>
   )
 }
-export function TokenForm({ m, t, enviar, fechar, api }) {
+function Modelos({ api, mudar }) {
+  const [itens, set] = useState([])
+  useEffect(() => {
+    api('/tokens')
+      .then(set)
+      .catch(() => set([]))
+  }, [api])
+  if (!itens.length) return null
+  return (
+    <label>
+      Modelo da oficina
+      <select
+        defaultValue=""
+        onChange={(e) => {
+          const v = itens.find((x) => x.id === Number(e.target.value))
+          if (v) mudar(v.dados)
+          e.target.value = ''
+        }}
+      >
+        <option value="">Escolha um token salvo</option>
+        {itens.map((v) => (
+          <option key={v.id} value={v.id}>
+            {v.dados.nome}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+export function TokenForm({ m, t, enviar, fechar, api, modelo, guardar, ocupado }) {
+  const [lendo, carregar] = useState(false)
   const [token, set] = useState(
-    t || { nome: '', tamanho: 1.5, retrato: m.tokens.length % 6, cor: cores[m.tokens.length % 6] },
+    modelo ||
+      t || { nome: '', tamanho: 1.5, retrato: m.tokens.length % 6, cor: cores[m.tokens.length % 6] },
   )
   const mudar = (d) => set((v) => ({ ...v, ...d }))
   return (
@@ -145,13 +180,15 @@ export function TokenForm({ m, t, enviar, fechar, api }) {
       onSubmit={(e) => {
         e.preventDefault()
         if (!token.nome.trim()) return
+        if (modelo) return guardar(token)
         const a = t
           ? { tipo: 'editar', id: t.id, dados: token }
           : { tipo: 'criar', token: { ...token, id: uid(), ...livre(m) } }
         if (enviar(a)) fechar()
       }}
     >
-      {api && !t && <DaFicha api={api} mudar={mudar} />}
+      {api && !modelo && <Modelos api={api} mudar={mudar} />}
+      {api && !t && <DaFicha api={api} mudar={mudar} carregando={carregar} />}
       <div className="amostra">
         <img alt="Prévia do token" src={retrato(token.retrato)} style={{ '--aro': token.cor }} />
         <label>
@@ -166,7 +203,7 @@ export function TokenForm({ m, t, enviar, fechar, api }) {
         </label>
       </div>
       <div>
-        <div className="rotulo">Retrato</div>
+        <div className="rotulo">Personagem</div>
         <div className="rostos">
           {Array.from({ length: 6 }, (_, i) => (
             <button
@@ -181,11 +218,11 @@ export function TokenForm({ m, t, enviar, fechar, api }) {
           ))}
         </div>
       </div>
-      <Envio mini aoLer={({ url }) => mudar({ retrato: url })}>
-        Usar minha imagem
+      <Envio mini carregando={carregar} aoLer={({ url }) => mudar({ retrato: url })}>
+        Enviar imagem ou PNG sem fundo
       </Envio>
       <div>
-        <div className="rotulo">Cor da borda</div>
+        <div className="rotulo">Cor de destaque</div>
         <Paleta valor={token.cor} mudar={(cor) => mudar({ cor })} />
       </div>
       <label>
@@ -213,9 +250,9 @@ export function TokenForm({ m, t, enviar, fechar, api }) {
             Remover
           </button>
         )}
-        <button className="ouro" disabled={!token.nome.trim()}>
+        <button className="ouro" disabled={lendo || ocupado || !token.nome.trim()}>
           {t ? <Check /> : <Plus />}
-          {t ? 'Salvar token' : 'Criar token'}
+          {modelo ? 'Salvar modelo' : t ? 'Salvar token' : 'Criar token'}
         </button>
       </div>
     </form>
@@ -399,7 +436,7 @@ export function Lista({ m, editar, focar }) {
         <div className="vazio">
           <UserRound />
           <h3>Nenhum token</h3>
-          <p>Escolha um retrato ou envie a imagem do seu personagem.</p>
+          <p>Escolha uma figura ou envie seu PNG sem fundo.</p>
         </div>
       )}
       {m.tokens.map((t) => (

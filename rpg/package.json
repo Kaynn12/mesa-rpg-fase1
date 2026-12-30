@@ -8,7 +8,9 @@
     "start": "node server/index.js",
     "test": "node testes/fase1.js",
     "previa": "node scripts/previa.js",
-    "test:mapas": "node testes/mapas.js"
+    "test:mapas": "node testes/mapas.js",
+    "test:oficinas": "node testes/oficinas.js",
+    "mostruario": "node scripts/mostruario.js"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^6.0.2",

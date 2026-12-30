@@ -61,7 +61,7 @@ const fundo = (v) =>
   ['ruinas', 'papel', 'noite'].includes(v) ? v : typeof v === 'number' ? terreno(v) : imagem(v, 2000000)
 const casa = (v, m) => inteiro(v, m.colunas * m.linhas - 1)
 export const pos = (v, m) => ({ x: numero(v.x, m.colunas), y: numero(v.y, m.linhas) })
-function estilo(t) {
+export function estilo(t) {
   return {
     nome: nome(t.nome, 30),
     cor: cor(t.cor),

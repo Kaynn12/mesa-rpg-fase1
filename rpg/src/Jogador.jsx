@@ -1,3 +1,4 @@
+import { ImportarItem } from './oficinas/Secoes.jsx'
 import { useEffect, useState } from 'react'
 const ir = (h) => {
   location.hash = h
@@ -19,7 +20,7 @@ const Lixeira = () => (
 )
 const ESPADA = { id: 0, nome: 'Espada', qtd: 1, durabilidade: 10, dano: 8, dado: 'd20' }
 
-function Inventario({ itens, setItens }) {
+function Inventario({ itens, setItens, api }) {
   const mudar = (id, c, v) => setItens((l) => l.map((i) => (i.id === id ? { ...i, [c]: v } : i)))
   const numero = (i, c, rotulo) => (
     <label>
@@ -63,6 +64,12 @@ function Inventario({ itens, setItens }) {
           </div>
           <details>
             <summary>Detalhes</summary>
+            {i.secao && (
+              <p className="origem">
+                {i.secao} · {i.categoria}
+                {i.descricao ? ' — ' + i.descricao : ''}
+              </p>
+            )}
             <div className="detalhes">
               {numero(i, 'durabilidade', 'Durabilidade')}
               {numero(i, 'dano', 'Força (dano)')}
@@ -101,6 +108,13 @@ function Inventario({ itens, setItens }) {
       >
         + Adicionar item
       </button>
+      <ImportarItem
+        api={api}
+        cheio={itens.length >= 50}
+        adicionar={(i) =>
+          setItens((l) => [...l, { ...i, id: crypto.getRandomValues(new Uint32Array(2)).join('-') }])
+        }
+      />
     </fieldset>
   )
 }
@@ -167,7 +181,7 @@ function Ficha({ api, aoSalvar }) {
           )}
           <input type="file" accept="image/png" onChange={escolher} />
         </label>
-        <Inventario itens={itens} setItens={setItens} />
+        <Inventario api={api} itens={itens} setItens={setItens} />
       </div>
       <label>
         Nome do personagem
@@ -334,7 +348,7 @@ function Personagem({ p, api, atualizar, apagar }) {
             })
           }}
         >
-          <Inventario itens={itens} setItens={setItens} />
+          <Inventario api={api} itens={itens} setItens={setItens} />
           <button>Salvar inventário</button>
         </form>
       )}

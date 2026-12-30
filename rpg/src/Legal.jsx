@@ -5,7 +5,7 @@ const PAGINAS = {
     [
       [
         'Dados que coletamos',
-        'E-mail, senha (guardada apenas em formato protegido) e um nome de exibição, formado pelo início do seu e-mail. Ao conectar pelo Google ou Discord, recebemos seu nome e e-mail. Também guardamos as salas, participações, sistemas e personagens (com imagem, atributos, inventário e história) que você cria. O mapa ativo, imagens enviadas, desenhos e tokens de cada sala ficam no servidor. A oficina salva uma cópia local no navegador quando o armazenamento está disponível. O endereço IP é usado para limitar tentativas de acesso e pode constar em registros técnicos da hospedagem.',
+        'E-mail, senha (guardada apenas em formato protegido) e um nome de exibição, que você pode editar no perfil. Ao conectar pelo Google ou Discord, recebemos seu nome e e-mail. Também guardamos as salas, participações, sistemas e personagens (com imagem, atributos, inventário e história) que você cria. Guardamos sua foto, capa, título, biografia, preferências, seções, itens, modelos de token e textos e imagens da biblioteca quando você os salva. O mapa ativo, imagens enviadas, desenhos e tokens de cada sala ficam no servidor. A oficina salva uma cópia local no navegador quando o armazenamento está disponível. O endereço IP é usado para limitar tentativas de acesso e pode constar em registros técnicos da hospedagem.',
       ],
       [
         'Para que usamos',
@@ -21,7 +21,7 @@ const PAGINAS = {
       ],
       [
         'O que os outros veem',
-        'Os participantes de uma sala veem seu nome e se você está presente. Todos os membros da sala podem ver, editar e exportar o mapa e os tokens, incluindo as imagens compartilhadas.',
+        'Os participantes de uma sala veem seu nome e se você está presente. Se o dono do sistema permitir, os participantes podem ler as regras. Todos os membros da sala podem ver, editar e exportar o mapa e os tokens, incluindo as imagens compartilhadas.',
       ],
       [
         'Seus direitos',
