@@ -77,3 +77,10 @@ main:has(.escolha-fundo){min-height:115vh}
 .papeis a[href="#/mestre"]{background-image:url(/coroa.jpg)}
 .papeis a[href="#/jogador"]{background-image:url(/cartas.jpg)}
 @media (prefers-reduced-motion:reduce){.escolha-fundo{transform:none;transition:none}}
+.painel-fundo{position:fixed;inset:0;z-index:-1;background:linear-gradient(#0a0a0cb3,#0a0a0cb3),url(/painel.jpg) center/cover}
+.personagens{grid-template-columns:repeat(auto-fill,minmax(min(17rem,100%),1fr))}
+.acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem}.personagens form{width:100%;text-align:left}
+textarea{display:block;width:100%;font:inherit;color:var(--papel);background:var(--fundo);border:1px solid var(--aco);padding:.5rem}
+.rolagem{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--aco);padding:.4rem .6rem;text-align:left}
+.sessao{max-width:22rem;margin:4rem auto;padding:1.5rem;text-align:center;border:1px solid var(--ambar);background:#0a0a0c59;backdrop-filter:blur(6px)}
+.sessao input{display:block;width:100%;margin-top:.4rem;background:#0a0a0c80;text-align:center;text-transform:uppercase}

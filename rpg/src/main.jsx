@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';import {createRoot} from 'react-dom/client';import {io} from 'socket.io-client';import './estilos.css';
 import Inicio from './Inicio.jsx';
 import Legal from './Legal.jsx';
-import Jogador from './Jogador.jsx';
+import Jogador,{Selecionar} from './Jogador.jsx';
 import {Escolher,Painel} from './Papel.jsx';
 
 async function api(url,corpo,method=corpo?'POST':'GET'){
@@ -68,7 +68,7 @@ function Sala({id,eu}){
  return <><h1>{sala.nome}</h1><p className="fraco" role="status">{sala.sistema}. {estado}</p>
   <section><h2>Convite</h2><div className="codigo">{sala.codigo}</div><p style={{wordBreak:'break-all'}}>{link}</p>
    <button onClick={()=>navigator.clipboard.writeText(link).then(()=>setAviso('Link copiado.'),()=>setAviso('Copie o link acima manualmente.'))}>Copiar link</button><p role="status">{aviso}</p></section>
-  <section><h2>Participantes</h2><ul aria-live="polite">{gente.map(p=><li key={p.id}><span>{p.nome}{p.id===sala.mestre&&' (Mestre)'}</span><span>{p.online?'● presente':'○ ausente'}</span>
+  <section><h2>Participantes</h2><ul aria-live="polite">{gente.map(p=><li key={p.id}><span>{p.nome}{p.personagem&&` como ${p.personagem}`}{p.id===sala.mestre&&' (Mestre)'}</span><span>{p.online?'● presente':'○ ausente'}</span>
    {mestre&&p.id!==eu.id&&<button onClick={()=>api(`/salas/${id}/membros/${p.id}`,null,'DELETE').catch(e=>setAviso(e.message))}>Remover {p.nome}</button>}</li>)}</ul></section></>;
 }
 function Convite({codigo}){
@@ -82,9 +82,10 @@ function App(){
  if(eu===undefined)return <main>Carregando…</main>;
  const [,pagina,arg]=rota.split('/');
  let tela;
- if(!eu&&['login','escolher','mestre','jogador','perfil','salas','sala','sistemas','convite'].includes(pagina)) tela=<Login aoEntrar={(u,criou)=>{setEu(u);if(criou&&pagina!=='convite')ir('#/escolher');else if(pagina==='login')ir('#/salas')}}/>;
+ if(!eu&&['login','escolher','mestre','jogador','selecionar','perfil','salas','sala','sistemas','convite'].includes(pagina)) tela=<Login aoEntrar={(u,criou)=>{setEu(u);if(criou&&pagina!=='convite')ir('#/escolher');else if(pagina==='login')ir('#/salas')}}/>;
  else if(pagina==='privacidade'||pagina==='termos') tela=<Legal key={pagina} tipo={pagina}/>;
  else if(pagina==='escolher') tela=<Escolher><Formulario botao="Entrar na sala" enviar={async d=>ir('#/sala/'+(await api('/salas/entrar',d)).id)}><Campo nome="codigo" rotulo="Código de convite" maxLength="8"/></Formulario></Escolher>;
+ else if(pagina==='selecionar') tela=<Selecionar api={api} id={arg}/>;
  else if(pagina==='jogador') tela=<Jogador api={api}/>;
  else if(pagina==='mestre'||pagina==='jogador') tela=<Painel nome={pagina==='mestre'?'Mestre':'Jogador'}/>;
  else if(pagina==='novidades') tela=<><h1>Novidades</h1><p>Ainda não há novidades. Envie os textos no chat para publicá-los aqui.</p></>;

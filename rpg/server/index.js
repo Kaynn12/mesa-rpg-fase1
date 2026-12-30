@@ -50,10 +50,20 @@ app.post('/api/personagens',async(req,res)=>{
  if(!nome) return falha(res,400,'Dê um nome ao personagem.');
  if(foto&&(foto.length>2.8e6||!/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(foto))) return falha(res,400,'Envie uma imagem PNG menor.');
  const atributos=lista.map(a=>({nome:texto(a?.nome,30),valor:a?.valor===''||!Number.isFinite(Number(a?.valor))?'':Math.max(-999,Math.min(999,Math.trunc(Number(a.valor))))})).filter(a=>a.nome);
- const num=v=>v===''||!Number.isFinite(Number(v))?'':Math.max(0,Math.min(999,Math.trunc(Number(v))));
- const inventario=(Array.isArray(req.body.inventario)?req.body.inventario.slice(0,50):[]).map(i=>({nome:texto(i?.nome,40),qtd:num(i?.qtd),durabilidade:num(i?.durabilidade),dano:num(i?.dano),dado:['d4','d6','d8','d10','d12','d20'].includes(i?.dado)?i.dado:'d20'})).filter(i=>i.nome);
+ const inventario=limpar(req.body.inventario);
  res.json((await q('INSERT INTO personagens(dono,nome,dados) VALUES($1,$2,$3) RETURNING id,nome,dados',[req.u.id,nome,JSON.stringify({foto,atributos,inventario})]))[0]);
 });
+const num=v=>v===''||v==null||!Number.isFinite(Number(v))?'':Math.max(0,Math.min(999,Math.trunc(Number(v))));
+const limpar=l=>(Array.isArray(l)?l.slice(0,50):[]).map(i=>({nome:texto(i?.nome,40),qtd:num(i?.qtd),durabilidade:num(i?.durabilidade),dano:num(i?.dano),dado:['d4','d6','d8','d10','d12','d20'].includes(i?.dado)?i.dado:'d20'})).filter(i=>i.nome);
+const meu=async req=>(await q('SELECT id,nome,dados FROM personagens WHERE id=$1 AND dono=$2',[Number(req.params.id)||0,req.u.id]))[0];
+const gravar=async(res,p)=>res.json((await q('UPDATE personagens SET dados=$1 WHERE id=$2 RETURNING id,nome,dados',[JSON.stringify(p.dados),p.id]))[0]);
+app.patch('/api/personagens/:id',async(req,res)=>{const p=await meu(req);if(!p)return falha(res,404,'Personagem não encontrado.');p.dados.historia=texto(req.body?.historia,5000);await gravar(res,p)});
+app.put('/api/personagens/:id/inventario',async(req,res)=>{
+ const p=await meu(req);if(!p)return falha(res,404,'Personagem não encontrado.');
+ const manter=new Set(Array.isArray(req.body?.manter)?req.body.manter:[]);
+ p.dados.inventario=[...(p.dados.inventario||[]).filter((_,k)=>manter.has(k)),...limpar(req.body?.novos)].slice(0,50);await gravar(res,p);
+});
+app.delete('/api/personagens/:id',async(req,res)=>{await q('DELETE FROM personagens WHERE id=$1 AND dono=$2',[Number(req.params.id)||0,req.u.id]);res.json({})});
 app.get('/api/salas',async(req,res)=>res.json(await q('SELECT s.id,s.nome,s.mestre,t.nome sistema FROM salas s JOIN membros m ON m.sala=s.id JOIN sistemas t ON t.id=s.sistema WHERE m.usuario=$1 ORDER BY s.id DESC',[req.u.id])));
 app.post('/api/salas',async(req,res)=>{
  const nome=texto(req.body.nome);
@@ -68,6 +78,7 @@ app.post('/api/salas/entrar',limite,async(req,res)=>{
  const [s]=await q('SELECT id FROM salas WHERE codigo=$1',[texto(req.body.codigo,8).toUpperCase()]);
  if(!s) return falha(res,404,'Código de convite não encontrado.');
  await q('INSERT INTO membros VALUES($1,$2) ON CONFLICT DO NOTHING',[s.id,req.u.id]);
+ if(req.body.personagem) await q('UPDATE membros SET personagem=(SELECT id FROM personagens WHERE id=$3 AND dono=$2) WHERE sala=$1 AND usuario=$2',[s.id,req.u.id,Number(req.body.personagem)||0]);
  await avisar(s.id);res.json(s);
 });
 const sala=async(id,uid)=>(await q('SELECT s.id,s.nome,s.codigo,s.mestre,t.nome sistema FROM salas s JOIN sistemas t ON t.id=s.sistema JOIN membros m ON m.sala=s.id WHERE s.id=$1 AND m.usuario=$2',[Number(id)||0,uid]))[0];
@@ -81,7 +92,7 @@ app.delete('/api/salas/:id/membros/:uid',async(req,res)=>{
 });
 async function avisar(id){
  const on=new Set((await io.in('sala:'+id).fetchSockets()).map(c=>c.data.u.id));
- const lista=await q('SELECT u.id,u.nome FROM membros m JOIN usuarios u ON u.id=m.usuario WHERE m.sala=$1 ORDER BY u.nome',[id]);
+ const lista=await q('SELECT u.id,u.nome,p.nome personagem FROM membros m JOIN usuarios u ON u.id=m.usuario LEFT JOIN personagens p ON p.id=m.personagem WHERE m.sala=$1 ORDER BY u.nome',[id]);
  io.to('sala:'+id).emit('participantes',lista.map(p=>({...p,online:on.has(p.id)})));
 }
 io.use((c,next)=>{const u=ler(parse(c.handshake.headers.cookie||'').sessao);if(!u)return next(new Error('sem sessão'));c.data.u=u;next()});
