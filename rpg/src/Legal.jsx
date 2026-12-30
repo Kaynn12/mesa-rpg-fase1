@@ -1,4 +1,4 @@
-const CONTATO='[seu e-mail de contato]';
+const CONTATO='suportt12@myyahoo.com';
 const PAGINAS={
  privacidade:['Política de Privacidade',[
   ['Dados que coletamos','Nome, e-mail e senha (guardada apenas em formato protegido). Ao conectar pelo Google ou Discord, recebemos seu nome e e-mail. Também guardamos as salas, participações e sistemas que você cria. O endereço IP é usado para limitar tentativas de acesso e pode constar em registros técnicos da hospedagem.'],
