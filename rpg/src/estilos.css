@@ -32,3 +32,4 @@ header a{text-decoration:none;padding:.4rem 0}
 .papeis span{font:700 1.5rem Grenze,Georgia,serif;color:var(--papel);background:#0a0a0cd9;border:1px solid var(--ambar);padding:.2rem 1.2rem}
 .por-codigo{text-align:center;font-size:.9rem;margin-top:.75rem}
 .por-codigo summary{cursor:pointer;color:var(--ambar)}
+.escolha-fundo{position:fixed;inset:0;z-index:-1;background:url(/floresta.jpg) center/cover no-repeat}
